@@ -3,7 +3,7 @@
 function program() {
     
     title("TBFCS Workspace");
-    size(800, 600);
+    size(600, 600);
     
     // All code goes here
 	// All code goes here
@@ -110,6 +110,49 @@ function rectToRectCollide(rect1, rect2) {
 
 }
 
+function mouseToRectCollide(mouseX, mouseY, rect) {
+    return mouseX > rect.x && mouseX < rect.x + rect.w &&
+           mouseY > rect.y && mouseY < rect.y + rect.h;
+}
+
+class TerrainChunk {
+    constructor(x, y, cost, type) {
+        this.x = x;
+        this.y = y;
+        this.w = 25;
+        this.h = 25;
+        this.cost = cost;
+        this.design = type;
+    }
+    display() {
+        switch(this.type) {
+            case "standard":
+                fill(25, 195, 37);
+                rect(this.x, this.y, this.w, this.h);
+                break;
+        }
+    }
+}
+
+/**
+ * So these are wrapper functions for the terrain grid. I might make it semi-generated later but I need to keep the complexity
+ * under control at the moment or this is never getting done.
+ * These exist solely so I do not have to a glob of text for each object I create, and thus have mid names
+ */
+function grass(x, y) {
+    return new TerrainChunk(x, y, 2, "standard");
+}
+function sand(x, y) {
+    return new TerrainChunk(x, y, 3, "sand");
+}
+function rock(x, y) {
+    return new TerrainChunk(x, y, 6, "rock");
+}
+function woods(x, y) {
+    return new TerrainChunk(x, y, 5, "standard");
+}
+
+
 class Bullet {
     constructor(x, y, w, h, damage, velocity) {
         this.x = x;
@@ -124,7 +167,6 @@ class Bullet {
         ellipse(this.x, this.y, this.w, this.h);
     }
 }
-
 class Cannonball extends Bullet {
     constructor(x, y, w, h, damage, velocity, direction) {
         super(x, y, w, h, damage, velocity);
@@ -236,7 +278,6 @@ class Cannonball extends Bullet {
         }
     }
 }
-
 class Tank {
     constructor(x, y, w, h) {
         this.x = x;
@@ -245,7 +286,6 @@ class Tank {
         this.h = h;
     }
 }
-
 class Cannon {
     constructor(x, y, w, h, appearance) {
         this.x = x;
@@ -292,7 +332,6 @@ class Cannon {
     //     }
     // }
 }
-
 class MovingCannon extends Tank {
     constructor(x, y, w, h, health, tankType, cannonType) {
         super(x, y, w, h);
@@ -333,7 +372,6 @@ class MovingCannon extends Tank {
     }
     
 }
-
 class Enemy {
     constructor(x, y, w, h, velocity, health) {
         this.x = x;
@@ -344,6 +382,8 @@ class Enemy {
         this.health = health;
     }
 }
+
+
 
 
 class Wolf extends Enemy {
@@ -413,6 +453,41 @@ class Wolf extends Enemy {
     }
 }
 
+class InfoComponent {
+    constructor(x, y, w, h, source) {
+        this.x = x;
+        this.y = y;
+        this.w = w;
+        this.h = h;
+        this.source = source;
+    }
+    display() {
+        if (mouseToRectCollide(mouseX, mouseY, source)) {
+            fill(210, 210, 220, 100);
+            rect(this.x, this.y, this.w, this.h, 12);
+            fill(20, 100);
+            text("Health: " + this.source.health, this.x + this.w / 6, this.y + this.w / 6);
+            text("Damage: " + this.x + this.w / 6, this.y + this.h / 3);
+        }
+    }
+}
+
+class HomeBase {
+    constructor(x, y, w, h, health) {
+        this.x = x;
+        this.y = y;
+        this.w = w;
+        this.h = h;
+        this.health = health;
+    }
+    display() {
+        fill(0, 0, 80);
+        rect(this.x, this.y, this.w, this.h);
+        fill(255);
+
+    }
+}
+
 
 class ShopButton {
     constructor(x, y, w, h, cost, item) {
@@ -422,58 +497,84 @@ class ShopButton {
         this.h = h;
         this.cost = cost;
         this.item = item;
-        this.created = null;
+        this.createdPlaceholder = false;
         this.canPlace = false;
-        this.placed = false;
+        this.placed = true;
         this.followMouse = false;
     }
+    createIcon(item) {
+        switch(item) {
+            case "tank1":
+                return image(img[item], this.x + 5, this.y);
+            case "tank2":
+                return image(img[item], this.x + 5, this.y);
+            case "tank3":
+                return image(img[item], this.x + 5, this.y);
+        }
+    }
+    createPlaceable(item) {
+        switch(item) {
+            case "tank1":
+                return image(img[item], mouseX - this.w / 2, mouseY + 5 - this.h / 2);
+            case "tank2":
+                return image(img[item], mouseX - this.w / 2, mouseY + 5 - this.h / 2);
+            case "tank3":
+                return image(img[item], mouseX - this.w / 2, mouseY + 5 - this.h / 2);
+        }
+    }
     createItem(item) {
-        println("created");
-        switch(item.tankType) {
+        switch(item) {
             // internet seems divided on whether this is bad practice or not so let me know in the comments.
             // The mdn docs mention this is possible on the switch page therefore I think it is okay.
             case "tank1":
-                return new MovingCannon(this.x, this.y, this.w, this.h, 200, "tank1", "cannon");
+                return new MovingCannon(mouseX - this.w / 2, mouseY - this.h / 2, this.w, this.h, 200, "tank1", "cannon");
             case "tank2":
-                return new MovingCannon(this.x, this.y, this.w, this.h, 200, "tank2", "cannon");
+                return new MovingCannon(mouseX - this.w / 2, mouseY - this.h / 2, this.w, this.h, 200, "tank2", "cannon");
             case "tank3":
-                return new MovingCannon(this.x, this.y, this.w, this.h, 200, "tank3", "cannon");
+                return new MovingCannon(mouseX - this.w / 2, mouseY - this.h / 2, this.w, this.h, 200, "tank3", "cannon");
             default:
                 return println("this should never occur");
         }
     }
     display() {
-        this.item.display();
-        this.canPlace = true;
-        if (rectToRectCollide({x: mouseX, y: mouseY, w: 0, h: 0}, this.item)) {
+        this.createIcon(this.item);   
+        if (this.placed && mouseToRectCollide(mouseX, mouseY, this)) {
             fill(0, 0, 0, 40);
-            rect(this.item.x, this.item.y, this.item.w, this.item.h);
+            rect(this.x, this.y, this.w, this.h);
             if (clicked) {
+                this.placed = false;
                 this.followMouse = true;
                 // add price controls later
-                this.created = this.createItem(this.item);
+                this.createdPlaceholder = true;     
             }
             this.canPlace = false;
+        } else {
+            this.canPlace = true;
+            playerTanks.forEach((tank) => {
+                if (rectToRectCollide({x: mouseX - 20, y: mouseY - 20, w: 40, h: 40}, tank)) {
+                    this.canPlace = false;
+                }
+            });
+            
+        }
+        if (this.createdPlaceholder) {
+            if (!this.placed) {
+                this.createPlaceable(this.item);
+            }
+            
+            if (!this.canPlace && mouseX < this.x) {
+                fill(255, 0, 0, 40);
+                rect(mouseX - 20, mouseY - 20, 40, 40);
+            }
         }
         if (this.followMouse) {
-            if (this.created !== null) {
-                if (this.placed === false) {
-                    this.created.x = mouseX - (this.created.w / 2);
-                    this.created.y = mouseY - (this.created.h / 2);
-                }
-                this.created.display();
+            if (this.canPlace && clicked && mouseX < this.x - 40) {
+                playerTanks.push(this.createItem(this.item));
+                this.canPlace = false; 
+                this.followMouse = false;
+                this.placed = true;     
             }
-            if (this.canPlace && clicked) {
-                this.placed = true;
-                playerTanks.push(this.created);
-                //this.created = null;
-                // free this.created somehow         
-            }
-        } 
-        
-    }
-    update() {
-        
+        }  
     }
 }
 
@@ -487,12 +588,9 @@ class TankMenu {
     }
     createButtons() {
         // the x values here are the button overlays, not the actual tanks
-        this.tankButtons.push(new ShopButton(this.x + 20, this.y + 25, 60, 50, 10, 
-            new MovingCannon(this.x + 20, this.y + 25, 60, 50, 10, "tank1", "cannon")));
-        this.tankButtons.push(new ShopButton(this.x + 20, this.y + 80, 60, 50, 10, 
-            new MovingCannon(this.x + 20, this.y + 80, 60, 50, 10, "tank2", "cannon")));
-        this.tankButtons.push(new ShopButton(this.x + 20, this.y + 135, 60, 50, 10, 
-            new MovingCannon(this.x + 20, this.y + 135, 60, 50, 10, "tank3", "cannon")));
+        this.tankButtons.push(new ShopButton(this.x + 20, this.y + 25, 60, 50, 10, "tank1"));
+        this.tankButtons.push(new ShopButton(this.x + 20, this.y + 80, 60, 50, 10, "tank2"));
+        this.tankButtons.push(new ShopButton(this.x + 20, this.y + 135, 60, 50, 10, "tank3"));
     }
     display() {
         if (this.tankButtonsCreated === false) {
@@ -544,8 +642,11 @@ class TankMenu {
             this.sliding = "null";
         }
         for (let i = 0; i < this.tankButtons.length; i++) {
-            this.tankButtons[i].item.x = this.x + 20;
-            this.tankButtons[i].item.cannon.x = this.x + 20;
+            if (this.tankButtons[i].created !== null) {
+                this.tankButtons[i].x = this.x + 20;
+                this.tankButtons[i].x = this.x + 20;
+            }
+            this.tankButtons[i].x = this.x + 20;
             //this.tankButtons[i].item.y = this.y;
             //this.tankButtons[i].item.cannon.y = this.y;
         }
@@ -692,6 +793,7 @@ function menu() {
     image(img.tank3, 410, 450);
     for (let i = 0; i < playerTanks.length; i++) {
         playerTanks[i].display();
+        playerTanks[i].update();
     }
 
 }
