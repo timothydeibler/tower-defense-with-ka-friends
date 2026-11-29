@@ -383,14 +383,56 @@ class Enemy {
     }
 }
 
+// Path for pathfinding where 0 is path and 1 is blocked area
+const map = [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 
 
+    [0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0], 
 
+    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], 
+
+    [0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0], 
+
+    [0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0], 
+
+    [0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 0], 
+
+    [0, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0], 
+
+    [0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0], 
+
+    [0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0], 
+
+    [0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0], 
+
+    [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], 
+
+    [0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0],
+];
+
+// Stores data for one tile during pathfinding... g is distance travelled from the start, h is estimated distance to goal, and f is total score (g + h). the parent lets us reconstruct the final path when we reach the goal
+class Node {
+    constructor(x, y, g, h, parent) {
+        this.x = x;
+        this.y = y;
+
+        this.g = g;
+        this.h = h;
+        this.f = g + h;
+
+        this.parent = parent;
+    }
+}
 
 class Wolf extends Enemy {
     constructor(x, y, w, h, velocity, health) {
         super(x, y, w, h, velocity, health);
         this.path = [];
         this.currentPath = [];
+        this.tileSize = 50;
+        this.moving = false;
+        this.targetX = x;
+        this.targetY = y;
     }
     display() {
         // dummy rect, graphic in progress by @happyyes
@@ -398,10 +440,105 @@ class Wolf extends Enemy {
         rect(this.x, this.y, this.w, this.h);
     }
     pathfinding() {
-        // dummy path until @ty11ty makes the algorithm
-        this.path = ["R", "R", "R", "R", "R", "R", "U", "U", "U", "R", "R", "R", "R", "R", "R",
-            "U", "U", "U", "U", "U", "R", "R", "R", "R", "R", "R", "R", "R", "R", "R", "R", "R",
-            "D", "D", "D", "D", "R", "R", "U", "R"];
+
+        let start = {
+            x: floor(this.x / this.tileSize),
+            y: floor(this.y / this.tileSize)
+        };
+        
+        // Current target tile eventually this can be changed to the base position
+        let goal = {
+            x: 7,
+            y: 7
+        };
+
+        // Open nodes we still need to search
+        // Closed nodes already searched
+        let open = [];
+        let closed = [];
+
+        open.push(new Node(start.x, start.y, 0, abs(goal.x - start.x) + abs(goal.y - start.y), null));
+
+        while (open.length !== 0) {
+
+            let lowestIndex = 0;
+
+            for (let i = 1; i < open.length; i++) {
+                if (open[i].f < open[lowestIndex].f) {
+                    lowestIndex = i;
+                }
+            }
+
+            let current = open[lowestIndex];
+
+            if (current.x === goal.x && current.y === goal.y) {
+
+                let reversePath = [];
+
+                while (current.parent !== null) {
+
+                    if (current.x > current.parent.x) {
+                        reversePath.push("R");
+                    } else if (current.x < current.parent.x) {
+                        reversePath.push("L");
+                    } else if (current.y > current.parent.y) {
+                        reversePath.push("D");
+                    } else {
+                        reversePath.push("U");
+                    }
+
+                    current = current.parent;
+                }
+
+                this.path = reversePath.reverse();
+                return;
+            }
+
+            closed.push(current);
+            open.splice(lowestIndex, 1);
+            
+            // search neighborring tiles (no diagonal rn)
+            let directions = [
+                {x: 1, y: 0},
+                {x: -1, y: 0},
+                {x: 0, y: 1},
+                {x: 0, y: -1}
+            ];
+
+            for (let i = 0; i < directions.length; i++) {
+
+                let newX = current.x + directions[i].x;
+                let newY = current.y + directions[i].y;
+
+                if (newX < 0 || newY < 0 || newY >= map.length || newX >= map[0].length) {
+                    continue;
+                }
+                
+                // skip over the blocked tiles
+                if (map[newY][newX] === 1) {
+                    continue;
+                }
+
+                let skip = false;
+
+                for (let j = 0; j < closed.length; j++) {
+                    if (closed[j].x === newX && closed[j].y === newY) {
+                        skip = true;
+                        break;
+                    }
+                }
+
+                if (skip) {
+                    continue;
+                }
+
+                let g = current.g + 1;
+
+                let h = abs(goal.x - newX) + abs(goal.y - newY);
+
+                open.push(new Node( newX, newY, g, h, current));
+            }
+        }
     }
     update() {
         if (this.currentPath.length === 0) {
@@ -416,40 +553,80 @@ class Wolf extends Enemy {
             x: 0,
             y: 0
         };
-        // now parse the instruction character. Since we initialize the currVelInst to 0 for both
-        // x and y, we 
-        switch (this.currentPath[this.currentPath.length - 1]) {
-            case "R":
-                currentVelocityInstruction.x += this.velocity;
-                break;
-            case "L":
-                currentVelocityInstruction.x -= this.velocity;
-                break;
-            case "D":
-                currentVelocityInstruction.y += this.velocity;
-                break;
-            case "U":
-                currentVelocityInstruction.y -= this.velocity;
+        if (this.currentPath.length > 0 && !this.moving) {
+
+            let instruction = this.currentPath[this.currentPath.length - 1];
+
+            switch (instruction) {
+
+                case "R":
+                    this.targetX = this.x + this.tileSize;
+                    break;
+                
+                case "L":
+                    this.targetX = this.x - this.tileSize;
+                    break;
+                
+                case "D":
+                    this.targetY = this.y + this.tileSize;
+                    break;
+                
+                case "U":
+                    this.targetY = this.y - this.tileSize;
+                    break;
+                    
+                default:
+                    println("this should never occur");
                 break; 
-            default:
-                println("this should never occur");
-                break;              
-        }
+            }
 
-        if (this.checkEdges()) {
-            this.x += currentVelocityInstruction.x;
-            this.y += currentVelocityInstruction.y;
-        }
+            // if (this.checkEdges()) {
+            //     this.x += currentVelocityInstruction.x;
+            //     this.y += currentVelocityInstruction.y;
+            // }
 
-        // remove last element (path is backwards to keep it O(1))
-        this.currentPath.pop();
+            // remove last element (path is backwards to keep it O(1))
+            this.currentPath.pop();
+            this.moving = true;
         
+        }
+        if (this.moving) {
+
+            let speed = 5;
+
+            if (this.x < this.targetX) {
+                this.x += speed;
+            }
+
+            if (this.x > this.targetX) {
+                this.x -= speed;
+            }
+
+            if (this.y < this.targetY) {
+                this.y += speed;
+            }
+
+            if (this.y > this.targetY) {
+                this.y -= speed;
+            }
+
+            if (abs(this.x - this.targetX) <= speed && abs(this.y - this.targetY) <= speed) {
+                
+
+                this.x = this.targetX;
+                this.y = this.targetY;
+                this.x = round(this.x / 50) * 50;
+                this.y = round(this.y / 50) * 50;
+
+                this.moving = false;
+            }
+        }
     }
     checkEdges() {
         return this.x + this.w < width 
             && this.x > 0 
             && this.y + this.h < height
-            && this.y > 0
+            && this.y > 0;
     }
 }
 
@@ -721,7 +898,7 @@ var backButton = new Button(350, 350, 30, "back", "menu");
 var restartButton = new Button(200, 330, 30, "restart", "menu");
 var bullet = new Bullet(100, 100, 15, 4);
 //var movingCannon = new MovingCannon(100, 100, 100, 100, 100, "cannon");
-let wolf = new Wolf(25, 350, 50, 50, 3, 100);
+let wolf = new Wolf(0, 300, 50, 50, 10, 100);
 let component = new TankMenu(599, 0);
 
 // Particles
@@ -777,6 +954,26 @@ function load(s) {
 function menu() {
 	// change to softer gradient
 	background(140, 255, 50);
+
+    // placeholder code to see where pathfinding is
+    for (let r = 0; r < map.length; r++) {
+        for (let c = 0; c < map[r].length; c++) {
+    
+            if (map[r][c] === 1) {
+                fill(120);
+            } else {
+                fill(50, 180, 50);
+            }
+    
+            rect(c * 50, r * 50, 50, 50);
+        }
+    }
+    fill(255);
+    for (let r = 0; r < map.length; r++) {
+        for (let c = 0; c < map[r].length; c++) {
+            text(c + ", " + r, c * 50 + 25, r * 50 + 25);
+        }
+    }
 	
 
     bullet.display();
@@ -795,6 +992,9 @@ function menu() {
         playerTanks[i].display();
         playerTanks[i].update();
     }
+
+    fill(255, 0, 0);
+    text( floor(wolf.x / 50) + "," + floor(wolf.y / 50), wolf.x, wolf.y - 20 );
 
 }
 
