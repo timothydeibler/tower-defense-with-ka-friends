@@ -115,42 +115,68 @@ function mouseToRectCollide(mouseX, mouseY, rect) {
            mouseY > rect.y && mouseY < rect.y + rect.h;
 }
 
-class TerrainChunk {
-    constructor(x, y, cost, type) {
-        this.x = x;
-        this.y = y;
-        this.w = 25;
-        this.h = 25;
-        this.cost = cost;
-        this.design = type;
-    }
-    display() {
-        switch(this.type) {
-            case "standard":
-                fill(25, 195, 37);
-                rect(this.x, this.y, this.w, this.h);
-                break;
-        }
-    }
-}
+// class TerrainChunk {
+//     constructor(x, y, cost, type) {
+//         this.x = x;
+//         this.y = y;
+//         this.w = 25;
+//         this.h = 25;
+//         this.cost = cost;
+//         this.design = type;
+//     }
+//     display() {
+//         switch(this.type) {
+//             case 0: // standard
+//                 fill(25, 195, 37);
+//                 rect(this.x, this.y, this.w, this.h);
+//                 break;
+//             case 1: // sand
+//                 fill(225, 245, 200);
+//                 rect(this.x, this.y, this.w, this.h);
+//                 break;
+//             case 2: // rocks
+//                 fill(189, 192, 200);
+//                 rect(this.x, this.y, this.w, this.h);
+//                 break;
+//             case 3: // farmland
+//                 fill(225, 225, 20);
+//                 rect(this.x, this.y, this.w, this.h);
+//                 break;
+//             case 4: // woods
+//                 fill(5, 135, 17);
+//                 rect(this.x, this.y, this.w, this.h);
+//                 break;
+//         }
+//     }
+// }
 
 /**
  * So these are wrapper functions for the terrain grid. I might make it semi-generated later but I need to keep the complexity
  * under control at the moment or this is never getting done.
  * These exist solely so I do not have to a glob of text for each object I create, and thus have mid names
  */
-function grass(x, y) {
-    return new TerrainChunk(x, y, 2, "standard");
-}
-function sand(x, y) {
-    return new TerrainChunk(x, y, 3, "sand");
-}
-function rock(x, y) {
-    return new TerrainChunk(x, y, 6, "rock");
-}
-function woods(x, y) {
-    return new TerrainChunk(x, y, 5, "standard");
-}
+// function terrian(value, x, y) {
+//     switch(value) {
+//         case 0:
+//             return new TerrainChunk(x, y, 1, "standard");
+//         case 1:
+//             return new TerrainChunk(x, y, 3, "sand");
+//         case 2:
+//             return new TerrainChunk(x, y, 6, "rock");
+//         case 3:
+//         case 4:
+//     }
+    
+// }
+// function sand(x, y) {
+//     return new TerrainChunk(x, y, 3, "sand");
+// }
+// function rock(x, y) {
+    
+// }
+// function woods(x, y) {
+//     return new TerrainChunk(x, y, 5, "standard");
+// }
 
 
 class Bullet {
@@ -384,44 +410,101 @@ class Enemy {
 }
 
 // Path for pathfinding where 0 is path and 1 is blocked area
+// manually add nodes here
 const map = [
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3], 
 
-    [0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0], 
+    [0, 2, 2, 2, 2, 2, 1, 1, 1, 3, 3, 3], 
 
-    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], 
+    [0, 2, 2, 2, 2, 1, 1, 1, 0, 3, 3, 3], 
 
-    [0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0], 
+    [0, 2, 2, 2, 2, 2, 1, 1, 1, 3, 3, 3], 
 
-    [0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0], 
+    [4, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0], 
 
-    [0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 0], 
+    [4, 2, 2, 4, 2, 1, 1, 0, 1, 0, 0, 0], 
 
-    [0, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0], 
+    [4, 2, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0], 
 
-    [0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0], 
+    [1, 1, 1, 1, 1, 0, 1, 4, 1, 1, 1, 0], 
 
-    [0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0], 
+    [3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 0, 0], 
 
-    [0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0], 
+    [3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 0, 0], 
 
-    [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], 
+    [3, 3, 3, 3, 3, 3, 3, 4, 0, 0, 0, 0], 
 
-    [0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0],
+    [3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0],
 ];
 
 // Stores data for one tile during pathfinding... g is distance travelled from the start, h is estimated distance to goal, and f is total score (g + h). the parent lets us reconstruct the final path when we reach the goal
+const G_VALUES = [1, 3, 6, 5, 4];
 class Node {
-    constructor(x, y, g, h, parent) {
+    constructor(x, y, g, h, type, parent) {
         this.x = x;
         this.y = y;
-
+        this.w = 25
+        this.h = 25;
+        this.cost = G_VALUES[type];
+        this.type = type;
+        this.visited = false;
         this.g = g;
         this.h = h;
         this.f = g + h;
 
         this.parent = parent;
     }
+    display() {
+        switch(this.type) {
+            case 0: // standard
+                fill(25, 195, 37);
+                rect(this.x, this.y, this.w, this.h);
+                break;
+            case 1: // sand
+                fill(225, 245, 200);
+                rect(this.x, this.y, this.w, this.h);
+                break;
+            case 2: // rocks
+                fill(189, 192, 200);
+                rect(this.x, this.y, this.w, this.h);
+                break;
+            case 3: // farmland
+                fill(225, 225, 20);
+                rect(this.x, this.y, this.w, this.h);
+                break;
+            case 4: // woods
+                fill(5, 135, 17);
+                rect(this.x, this.y, this.w, this.h);
+                break;
+        }
+    }
+}
+
+function prioritize(ourlist, min, max, target) {
+    for (let i = 0; i < ourlist.length; i++) {
+        print(ourlist[i].g + " ");
+    }
+    println("");
+    var pivot = min + floor((max - min) / 2);
+    if (ourlist.length === 0) {
+        return 0;
+    }
+    if (target < ourlist[ourlist.length - 1].g) {
+        return ourlist.length - 1;
+    }
+    if (ourlist.length - 1 >= 0 && target > ourlist[0].g) {
+        return 0;
+    }
+    if (target === ourlist[pivot].g || (target > ourlist[pivot].g && pivot - 1 >= 0 && ourlist[pivot - 1].g >= target)) {
+        return pivot;
+    }
+    if (target < ourlist[pivot].g && pivot + 1 < ourlist.length && ourlist[pivot + 1].g <= target) {
+        return pivot + 1;
+    }
+    if (ourlist[pivot].g < target) {
+        return prioritize(ourlist, min, pivot - 1, target);
+    }
+    return prioritize(ourlist, pivot + 1, max, target);
 }
 
 class Wolf extends Enemy {
@@ -429,6 +512,7 @@ class Wolf extends Enemy {
         super(x, y, w, h, velocity, health);
         this.path = [];
         this.currentPath = [];
+        this.checkAgain = true;
         this.tileSize = 50;
         this.moving = false;
         this.targetX = x;
@@ -448,31 +532,31 @@ class Wolf extends Enemy {
         
         // Current target tile eventually this can be changed to the base position
         let goal = {
-            x: 7,
+            x: 5,
             y: 7
         };
 
         // Open nodes we still need to search
-        // Closed nodes already searched
+        // Closed nodes already searched (added visited property)
         let open = [];
         let closed = [];
 
-        open.push(new Node(start.x, start.y, 0, abs(goal.x - start.x) + abs(goal.y - start.y), null));
-
+        open.push(new Node(start.x, start.y, 0, abs(goal.x - start.x) + abs(goal.y - start.y), 1, null));
+        println("starting again :p");
         while (open.length !== 0) {
 
-            let lowestIndex = 0;
+            //let lowestIndex = 0;
 
-            for (let i = 1; i < open.length; i++) {
-                if (open[i].f < open[lowestIndex].f) {
-                    lowestIndex = i;
-                }
-            }
-
-            let current = open[lowestIndex];
-
+            // for (let i = 1; i < open.length; i++) {
+            //     if (open[i].f < open[lowestIndex].f) {
+            //         lowestIndex = i;
+            //     }
+            // }
+            // so Bristlefrost since I am inserting in a sorted order, we can always take the last element
+            let current = open.pop();
+            println("\n current type is: " + current.type + " at X: " + current.x + " at Y: " + current.y);
             if (current.x === goal.x && current.y === goal.y) {
-
+                println("PROMISED LAND");
                 let reversePath = [];
 
                 while (current.parent !== null) {
@@ -495,7 +579,8 @@ class Wolf extends Enemy {
             }
 
             closed.push(current);
-            open.splice(lowestIndex, 1);
+            // I added down below current.visited = true;
+            //open.splice(lowestIndex, 1);
             
             // search neighborring tiles (no diagonal rn)
             let directions = [
@@ -513,12 +598,12 @@ class Wolf extends Enemy {
                 if (newX < 0 || newY < 0 || newY >= map.length || newX >= map[0].length) {
                     continue;
                 }
-                
-                // skip over the blocked tiles
-                if (map[newY][newX] === 1) {
-                    continue;
-                }
-
+                // // skip over the blocked tiles
+                // if (map[newY][newX] === 1) {
+                //     continue;
+                // }
+                 
+                // fix this, have it dequeue from open list rather than checking if not in closed list
                 let skip = false;
 
                 for (let j = 0; j < closed.length; j++) {
@@ -528,21 +613,46 @@ class Wolf extends Enemy {
                     }
                 }
 
-                if (skip) {
+                if (skip || current.visited) {
                     continue;
                 }
 
-                let g = current.g + 1;
+                // switch through the various types of tiles and then add them instead of a constant 1 g
+                let newG = -1;
+                switch(map[newY][newX]) {
+                    case 0: // standard
+                        newG = 1;
+                        break;
+                    case 1: // sand
+                        newG = 3;
+                        break;
+                    case 2: // rocks
+                        newG = 6;
+                        break;
+                    case 3: // farmland
+                        newG = 5;
+                        break;
+                    case 4: // woods
+                        newG = 4;
+                        break;
+                }
+                let g = current.g + newG;
 
                 let h = abs(goal.x - newX) + abs(goal.y - newY);
-
-                open.push(new Node( newX, newY, g, h, current));
+                // add in priority order
+                let spot = prioritize(open, 0, open.length, g);
+                println("and g is: " + g + " and h is: " + h /*+ "and spot is: " + spot*/);
+                open.splice(spot, 0, new Node(newX, newY, g, h, map[newY][newX], current));
+                
             }
+            current.visited = true;
+            // erase later
         }
     }
     update() {
-        if (this.currentPath.length === 0) {
+        if (this.currentPath.length === 0 && this.checkAgain) {
             this.pathfinding();
+            this.checkAgain = false;
             for (let i = this.path.length - 1; i >= 0; i--) {
                 this.currentPath.push(this.path[i]);
             }
@@ -595,7 +705,9 @@ class Wolf extends Enemy {
             let speed = 5;
 
             if (this.x < this.targetX) {
+                if (this.x < 1000) {
                 this.x += speed;
+                }
             }
 
             if (this.x > this.targetX) {
@@ -958,12 +1070,33 @@ function menu() {
     // placeholder code to see where pathfinding is
     for (let r = 0; r < map.length; r++) {
         for (let c = 0; c < map[r].length; c++) {
-    
-            if (map[r][c] === 1) {
-                fill(120);
-            } else {
-                fill(50, 180, 50);
+            switch(map[c][r]) {
+                case 0: // standard
+                    fill(25, 195, 37);
+                    //rect(this.x, this.y, this.w, this.h);
+                    break;
+                case 1: // sand
+                    fill(225, 245, 200);
+                    //rect(this.x, this.y, this.w, this.h);
+                    break;
+                case 2: // rocks
+                    fill(189, 192, 200);
+                    //rect(this.x, this.y, this.w, this.h);
+                    break;
+                case 3: // farmland
+                    fill(225, 225, 20);
+                    //rect(this.x, this.y, this.w, this.h);
+                    break;
+                case 4: // woods
+                    fill(5, 135, 17);
+                    //rect(this.x, this.y, this.w, this.h);
+                    break;
             }
+            // if (map[r][c] === 1) {
+            //     fill(120);
+            // } else {
+            //     fill(50, 180, 50);
+            // } 
     
             rect(c * 50, r * 50, 50, 50);
         }
