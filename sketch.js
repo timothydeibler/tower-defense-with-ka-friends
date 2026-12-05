@@ -87,6 +87,583 @@ const img = {
         rect(0, 15, 10, 10);
         return get(0, 0, 100, 100);
     },
+    "crossbow": function() {
+        background(0, 0);
+        noStroke();
+
+        rect(95, 185, 220, 5);
+
+        fill(120, 69, 36);
+
+        pushMatrix();
+        translate(60, 0);
+
+        scale(0.7, 1);
+
+        beginShape();
+        curveVertex(192, 122);
+        curveVertex(192, 90);
+        curveVertex(192, 141);
+        curveVertex(190, 156);
+        curveVertex(181, 156);
+        curveVertex(181, 171);
+        curveVertex(181, 183);
+        curveVertex(175, 184);
+        curveVertex(172, 197);
+        curveVertex(171, 223);
+        curveVertex(171, 255);
+        curveVertex(178, 262);
+        curveVertex(178, 272);
+        curveVertex(182, 293);
+        curveVertex(186, 296);
+        curveVertex(186, 305);
+        curveVertex(190, 313);
+        curveVertex(195, 316);
+        curveVertex(195, 324);
+        curveVertex(192, 330);
+        curveVertex(193, 343);
+        curveVertex(196, 353);
+        curveVertex(199, 354);
+        curveVertex(203, 361);
+        curveVertex(207, 361);
+        curveVertex(210, 355);
+        curveVertex(214, 354);
+        curveVertex(214, 333);
+        curveVertex(207, 324);
+        curveVertex(207, 319);
+        curveVertex(211, 316);
+        curveVertex(214, 310);
+        curveVertex(214, 299);
+        curveVertex(221, 297);
+        curveVertex(221, 288);
+        curveVertex(219, 269);
+        curveVertex(227, 266);
+        curveVertex(229, 240);
+        curveVertex(228, 190);
+        curveVertex(218, 186);
+        curveVertex(215, 163);
+        curveVertex(215, 153);
+        curveVertex(208, 152);
+        curveVertex(207, 90);
+        curveVertex(207, 120);
+        endShape();
+        popMatrix();
+
+        fill(110, 60, 38);
+
+        beginShape();
+        curveVertex(157, 102);
+        curveVertex(157, 102);
+        curveVertex(129, 115);
+        curveVertex(104, 138);
+        curveVertex(89, 164);
+        curveVertex(82, 176); 
+        curveVertex(73, 185);
+        curveVertex(60, 191);
+        curveVertex(69, 203);
+        curveVertex(90, 210);
+        curveVertex(99, 178);
+        curveVertex(121, 143);
+        curveVertex(164, 116);
+        curveVertex(170, 120);
+        curveVertex(203, 120);
+        curveVertex(229, 121);
+        curveVertex(235, 115);
+        curveVertex(244, 122);
+        curveVertex(262, 126);
+        curveVertex(278, 135);
+        curveVertex(292, 150);
+        curveVertex(302, 175);
+        curveVertex(303, 199);
+        curveVertex(308, 213);
+        curveVertex(327, 213);
+        curveVertex(345, 205);
+        curveVertex(325, 189);
+        curveVertex(303, 141);
+        curveVertex(251, 100);
+        curveVertex(237, 83);
+        curveVertex(225, 103);
+        curveVertex(180, 102);
+        curveVertex(166, 80);
+        curveVertex(157, 103);
+        curveVertex(157, 103);
+        endShape();
+
+        fill(105, 49, 34);
+
+        beginShape();
+        curveVertex(162, 81);
+        curveVertex(162, 91);
+        curveVertex(148, 69);
+        curveVertex(147, 38);
+        curveVertex(154, 32);
+        curveVertex(178, 33);
+        curveVertex(216, 34);
+        curveVertex(243, 35);
+        curveVertex(254, 38);
+        curveVertex(255, 45);
+        curveVertex(255, 57);
+        curveVertex(254, 71);
+        curveVertex(245, 81);
+        curveVertex(240, 86);
+        curveVertex(234, 83);
+        curveVertex(240, 71);
+        curveVertex(244, 56);
+        curveVertex(244, 49);
+        curveVertex(230, 49);
+        curveVertex(193, 48);
+        curveVertex(167, 48);
+        curveVertex(159, 51);
+        curveVertex(160, 64);
+        curveVertex(163, 72);
+        curveVertex(166, 88);
+        curveVertex(166, 79);
+        endShape();
+
+        stroke(0);
+
+        line(90, 210, 185, 282);
+        line(315, 215, 216, 283);
+
+        noStroke();
+
+        fill(150);
+
+        triangle(200, 60, 210, 90, 190, 90);
+
+        fill(161, 85, 64);
+
+        beginShape();
+        curveVertex(189, 244);
+        curveVertex(189, 245);
+        curveVertex(188, 215);
+        curveVertex(189, 197);
+        curveVertex(191, 187);
+        curveVertex(191, 174);
+        curveVertex(190, 164);
+        curveVertex(196, 172);
+        curveVertex(196, 186);
+        curveVertex(196, 199);
+        curveVertex(195, 214);
+        curveVertex(193, 225);
+        curveVertex(190, 245);
+        curveVertex(190, 246);
+        endShape();
+
+        fill(156, 102, 87);
+
+        beginShape();
+        curveVertex(215, 207);
+        curveVertex(215, 207);
+        curveVertex(209, 218);
+        curveVertex(208, 229);
+        curveVertex(208, 243);
+        curveVertex(205, 256);
+        curveVertex(198, 265);
+        curveVertex(203, 264);
+        curveVertex(211, 254);
+        curveVertex(211, 234);
+        curveVertex(215, 208);
+        curveVertex(215, 208);
+        endShape();
+
+        fill(156, 94, 53);
+
+        beginShape();
+        curveVertex(204, 201);
+        curveVertex(204, 201);
+        curveVertex(204, 182);
+        curveVertex(202, 167);
+        curveVertex(209, 177);
+        curveVertex(209, 188);
+        curveVertex(208, 197);
+        curveVertex(205, 201);
+        curveVertex(205, 201);
+        endShape();
+
+        fill(186, 91, 72);
+
+        beginShape();
+        curveVertex(200, 218);
+        curveVertex(200, 218);
+        curveVertex(193, 242);
+        curveVertex(189, 258);
+        curveVertex(191, 273);
+        curveVertex(194, 285);
+        curveVertex(196, 297);
+        curveVertex(196, 284);
+        curveVertex(194, 259);
+        curveVertex(201, 217);
+        curveVertex(201, 217);
+        endShape();
+
+        fill(158, 71, 71);
+
+        beginShape();
+        curveVertex(202, 211);
+        curveVertex(202, 211);
+        curveVertex(207, 205);
+        curveVertex(211, 200);
+        curveVertex(207, 209);
+        curveVertex(203, 210);
+        curveVertex(203, 210);
+        endShape();
+
+        fill(156, 79, 53);
+
+        beginShape();
+        curveVertex(199, 306);
+        curveVertex(199, 306);
+        curveVertex(199, 286);
+        curveVertex(203, 274);
+        curveVertex(205, 281);
+        curveVertex(205, 292);
+        curveVertex(200, 307);
+        curveVertex(200, 307);
+        endShape();
+
+        fill(138, 79, 58);
+
+        beginShape();
+        curveVertex(201, 313);
+        curveVertex(201, 313);
+        curveVertex(200, 325);
+        curveVertex(198, 334);
+        curveVertex(199, 344);
+        curveVertex(204, 353);
+        curveVertex(203, 341);
+        curveVertex(201, 312);
+        curveVertex(201, 312);
+        endShape();
+
+        fill(150, 78, 52);
+
+        beginShape();
+        curveVertex(200, 160);
+        curveVertex(200, 161);
+        curveVertex(200, 134);
+        curveVertex(200, 124);
+        curveVertex(204, 153);
+        curveVertex(199, 159);
+        curveVertex(199, 159);
+        endShape();
+
+        fill(168, 108, 86);
+
+        beginShape();
+        curveVertex(199, 101);
+        curveVertex(199, 101);
+        curveVertex(200, 96);
+        curveVertex(201, 93);
+        curveVertex(201, 98);
+        curveVertex(199, 101);
+        curveVertex(199, 101);
+        endShape();
+
+        fill(143, 113, 81);
+
+        beginShape();
+        curveVertex(238, 96);
+        curveVertex(238, 96);
+        curveVertex(239, 108);
+        curveVertex(245, 110);
+        curveVertex(257, 115);
+        curveVertex(275, 125);
+        curveVertex(286, 132);
+        curveVertex(254, 107);
+        curveVertex(238, 95);
+        curveVertex(238, 95);
+        endShape();
+
+        fill(194, 98, 74);
+
+        beginShape();
+        curveVertex(285, 136);
+        curveVertex(285, 136);
+        curveVertex(289, 143);
+        curveVertex(298, 153);
+        curveVertex(300, 164);
+        curveVertex(303, 174);
+        curveVertex(305, 189);
+        curveVertex(305, 184);
+        curveVertex(307, 171);
+        curveVertex(304, 157);
+        curveVertex(285, 136);
+        curveVertex(285, 136);
+        endShape();
+
+        fill(184, 112, 74);
+
+        beginShape();
+        curveVertex(294, 138);
+        curveVertex(294, 138);
+        curveVertex(304, 147);
+        curveVertex(310, 158);
+        curveVertex(315, 175);
+        curveVertex(302, 150);
+        curveVertex(294, 137);
+        curveVertex(294, 137);
+        endShape();
+
+        fill(161, 112, 56);
+
+        beginShape();
+        curveVertex(312, 183);
+        curveVertex(312, 183);
+        curveVertex(308, 192);
+        curveVertex(312, 199);
+        curveVertex(316, 204);
+        curveVertex(311, 209);
+        curveVertex(317, 210);
+        curveVertex(326, 209);
+        curveVertex(320, 200);
+        curveVertex(313, 183);
+        curveVertex(313, 183);
+        endShape();
+
+        fill(145, 78, 42);
+
+        beginShape();
+        curveVertex(321, 192);
+        curveVertex(321, 192);
+        curveVertex(327, 201);
+        curveVertex(333, 203);
+        curveVertex(336, 203);
+        curveVertex(321, 191);
+        curveVertex(321, 191);
+        endShape();
+
+        beginShape();
+        curveVertex(166, 90);
+        curveVertex(166, 90);
+        curveVertex(162, 99);
+        curveVertex(153, 108);
+        curveVertex(166, 101);
+        curveVertex(166, 90);
+        curveVertex(166, 90);
+        endShape();
+
+        fill(186, 107, 61);
+
+        beginShape();
+        curveVertex(174, 102);
+        curveVertex(174, 102);
+        curveVertex(162, 110);
+        curveVertex(147, 112);
+        curveVertex(133, 117);
+        curveVertex(116, 129);
+        curveVertex(112, 138);
+        curveVertex(128, 125);
+        curveVertex(144, 121);
+        curveVertex(174, 102);
+        curveVertex(174, 102);
+        endShape();
+
+        beginShape();
+        curveVertex(122, 135);
+        curveVertex(122, 135);
+        curveVertex(111, 141);
+        curveVertex(102, 147);
+        curveVertex(97, 156);
+        curveVertex(91, 164);
+        curveVertex(106, 153);
+        curveVertex(121, 135);
+        curveVertex(121, 135);
+        endShape();
+
+        fill(145, 77, 43);
+
+        beginShape();
+        curveVertex(125, 134);
+        curveVertex(125, 134);
+        curveVertex(131, 127);
+        curveVertex(137, 127);
+        curveVertex(125, 134);
+        curveVertex(125, 134);
+        endShape();
+
+        beginShape();
+        curveVertex(100, 164);
+        curveVertex(100, 164);
+        curveVertex(92, 168);
+        curveVertex(92, 175);
+        curveVertex(92, 183);
+        curveVertex(90, 192);
+        curveVertex(86, 198);
+        curveVertex(99, 164);
+        curveVertex(99, 163);
+        endShape();
+
+        fill(145, 108, 60);
+
+        beginShape();
+        curveVertex(83, 181);
+        curveVertex(83, 181);
+        curveVertex(72, 190);
+        curveVertex(66, 191);
+        curveVertex(70, 199);
+        curveVertex(82, 205);
+        curveVertex(90, 205);
+        curveVertex(81, 199);
+        curveVertex(81, 192);
+        curveVertex(83, 180);
+        curveVertex(83, 180);
+        endShape();
+
+        fill(140, 70, 70);
+
+        beginShape();
+        curveVertex(171, 112);
+        curveVertex(171, 112);
+        curveVertex(186, 116);
+        curveVertex(210, 116);
+        curveVertex(191, 109);
+        curveVertex(177, 104);
+        curveVertex(170, 112);
+        curveVertex(170, 112);
+        endShape();
+
+        fill(161, 85, 63);
+
+        beginShape();
+        curveVertex(209, 108);
+        curveVertex(209, 108);
+        curveVertex(222, 108);
+        curveVertex(230, 106);
+        curveVertex(234, 104);
+        curveVertex(229, 111);
+        curveVertex(220, 115);
+        curveVertex(210, 108);
+        curveVertex(210, 108);
+        endShape();
+
+        fill(148, 108, 89);
+
+        beginShape();
+        curveVertex(242, 115);
+        curveVertex(242, 115);
+        curveVertex(247, 118);
+        curveVertex(258, 119);
+        curveVertex(244, 114);
+        curveVertex(244, 114);
+        endShape();
+
+        beginShape();
+        curveVertex(159, 71);
+        curveVertex(159, 72);
+        curveVertex(148, 62);
+        curveVertex(150, 48);
+        curveVertex(150, 39);
+        curveVertex(155, 38);
+        curveVertex(155, 51);
+        curveVertex(160, 72);
+        curveVertex(160, 72);
+        endShape();
+
+        fill(156, 76, 56);
+
+        beginShape();
+        curveVertex(161, 36);
+        curveVertex(161, 36);
+        curveVertex(180, 36);
+        curveVertex(192, 36);
+        curveVertex(179, 41);
+        curveVertex(164, 40);
+        curveVertex(161, 35);
+        curveVertex(161, 35);
+        endShape();
+
+        fill(186, 105, 93);
+
+        beginShape();
+        curveVertex(162, 43);
+        curveVertex(161, 43);
+        curveVertex(163, 46);
+        curveVertex(184, 45);
+        curveVertex(196, 44);
+        curveVertex(203, 38);
+        curveVertex(196, 39);
+        curveVertex(174, 43);
+        curveVertex(162, 42);
+        curveVertex(162, 42);
+        endShape();
+
+        fill(207, 95, 67);
+
+        beginShape();
+        curveVertex(206, 36);
+        curveVertex(206, 36);
+        curveVertex(220, 38);
+        curveVertex(231, 38);
+        curveVertex(239, 38);
+        curveVertex(246, 39);
+        curveVertex(251, 44);
+        curveVertex(243, 42);
+        curveVertex(220, 41);
+        curveVertex(206, 36);
+        curveVertex(206, 36);
+        endShape();
+
+        fill(145, 64, 36);
+
+        beginShape();
+        curveVertex(206, 44);
+        curveVertex(206, 44);
+        curveVertex(210, 42);
+        curveVertex(224, 43);
+        curveVertex(236, 44);
+        curveVertex(207, 44);
+        curveVertex(207, 44);
+        endShape();
+
+        fill(156, 91, 53);
+
+        beginShape();
+        curveVertex(249, 47);
+        curveVertex(249, 47);
+        curveVertex(251, 57);
+        curveVertex(251, 65);
+        curveVertex(252, 45);
+        curveVertex(249, 46);
+        curveVertex(249, 46);
+        endShape();
+
+        beginShape();
+        curveVertex(246, 56);
+        curveVertex(246, 56);
+        curveVertex(243, 68);
+        curveVertex(241, 73);
+        curveVertex(246, 71);
+        curveVertex(246, 57);
+        curveVertex(246, 57);
+        endShape();
+
+        beginShape();
+        curveVertex(243, 77);
+        curveVertex(243, 77);
+        curveVertex(237, 82);
+        curveVertex(238, 90);
+        curveVertex(244, 76);
+        curveVertex(244, 76);
+        endShape();
+
+        fill(166, 93, 68);
+
+        beginShape();
+        curveVertex(198, 250);
+        curveVertex(198, 251);
+        curveVertex(200, 236);
+        curveVertex(202, 232);
+        curveVertex(202, 244);
+        curveVertex(199, 251);
+        curveVertex(199, 251);
+        endShape();
+
+        fill(100);
+
+        triangle(200, 60, 200, 90, 190, 90);
+        return get();
+    },
     "cannon": function() {
         background(0, 0);
         fill(0);
@@ -282,10 +859,12 @@ class Crossbow extends Tank {
         translate(this.x, this.y);
         //rotate(atan2(this.y - this.enemy.y, this.x - this.enemy.x));
         rotate(this.theta);
-        fill(150, 60, 60);
-        rect(0 - this.w / 2, 0 - this.h / 2, this.w, this.h);
-        fill(20);
-        rect(0 - this.w / 16, 0 - this.h / 2, this.w / 8, this.h / 2);
+        pushMatrix();
+        translate(-(this.w / 2), (this.h / 2) + 17.75);
+        scale(0.175, 0.175);
+        rotate(-90);
+        image(img.crossbow, 0, 0);
+        popMatrix(); 
         //rotate(-this.theta); un rotate and then rotate by snapshot theta if we want arrows to go in fired direction rather than rotating with Crossbow
         this.updateArrows();
         popMatrix();
@@ -990,7 +1569,7 @@ var backButton = new Button(350, 350, 30, "back", "menu");
 var restartButton = new Button(200, 330, 30, "restart", "menu");
 var bullet = new Bullet(100, 100, 15, 4);
 let wolf = new Wolf(0, 300, 50, 50, 0.5, 100);
-let myCrossbow = new Crossbow(400, 120, 40, 40, wolf);
+let myCrossbow = new Crossbow(300, 220, 40, 40, wolf);
 
 let component = new TankMenu(599, 0);
 
