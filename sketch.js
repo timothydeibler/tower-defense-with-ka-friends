@@ -109,75 +109,20 @@ function rectToRectCollide(rect1, rect2) {
             rect1.y > rect2.y - rect1.h;
 
 }
-
 function mouseToRectCollide(mouseX, mouseY, rect) {
     return mouseX > rect.x && mouseX < rect.x + rect.w &&
            mouseY > rect.y && mouseY < rect.y + rect.h;
 }
 
-// class TerrainChunk {
-//     constructor(x, y, cost, type) {
-//         this.x = x;
-//         this.y = y;
-//         this.w = 25;
-//         this.h = 25;
-//         this.cost = cost;
-//         this.design = type;
-//     }
-//     display() {
-//         switch(this.type) {
-//             case 0: // standard
-//                 fill(25, 195, 37);
-//                 rect(this.x, this.y, this.w, this.h);
-//                 break;
-//             case 1: // sand
-//                 fill(225, 245, 200);
-//                 rect(this.x, this.y, this.w, this.h);
-//                 break;
-//             case 2: // rocks
-//                 fill(189, 192, 200);
-//                 rect(this.x, this.y, this.w, this.h);
-//                 break;
-//             case 3: // farmland
-//                 fill(225, 225, 20);
-//                 rect(this.x, this.y, this.w, this.h);
-//                 break;
-//             case 4: // woods
-//                 fill(5, 135, 17);
-//                 rect(this.x, this.y, this.w, this.h);
-//                 break;
-//         }
-//     }
-// }
-
-/**
- * So these are wrapper functions for the terrain grid. I might make it semi-generated later but I need to keep the complexity
- * under control at the moment or this is never getting done.
- * These exist solely so I do not have to a glob of text for each object I create, and thus have mid names
- */
-// function terrian(value, x, y) {
-//     switch(value) {
-//         case 0:
-//             return new TerrainChunk(x, y, 1, "standard");
-//         case 1:
-//             return new TerrainChunk(x, y, 3, "sand");
-//         case 2:
-//             return new TerrainChunk(x, y, 6, "rock");
-//         case 3:
-//         case 4:
-//     }
-    
-// }
-// function sand(x, y) {
-//     return new TerrainChunk(x, y, 3, "sand");
-// }
-// function rock(x, y) {
-    
-// }
-// function woods(x, y) {
-//     return new TerrainChunk(x, y, 5, "standard");
-// }
-
+class Game {
+    constructor(map, difficulty) {
+        this.money = 0;
+        this.wave = 0;
+        this.map = map;
+        this.difficulty = difficulty;
+        this.waveActive = false;
+    }
+}
 
 class Bullet {
     constructor(x, y, w, h, damage, velocity) {
@@ -191,6 +136,17 @@ class Bullet {
     display() {
         fill(205);
         ellipse(this.x, this.y, this.w, this.h);
+    }
+}
+class Arrow extends Bullet {
+    constructor(x, y, w, h, damage, velocity) {
+        super(x, y, w, h, damage, velocity);
+    }
+    display() {
+        fill(150, 60, 60);
+        rect(this.x + this.w, this.y + this.h / 2 + this.h / 16, this.w * 5, this.h / 8);
+        fill(200);
+        triangle(this.x, this.y + this.h / 2, this.x + this.w, this.y, this.x + this.w, this.y + this.h);
     }
 }
 class Cannonball extends Bullet {
@@ -312,6 +268,51 @@ class Tank {
         this.h = h;
     }
 }
+class Crossbow extends Tank {
+    constructor(x, y, w, h, enemy) {
+        super(x, y, w, h);
+        this.enemy = enemy;
+        this.arrows = [];
+        this.cooldownTimer = 40;
+        this.theta = atan2(this.y - this.enemy.y, this.x - this.enemy.x);
+
+    }
+    display() {
+        pushMatrix();
+        translate(this.x, this.y);
+        //rotate(atan2(this.y - this.enemy.y, this.x - this.enemy.x));
+        rotate(this.theta);
+        fill(150, 60, 60);
+        rect(0 - this.w / 2, 0 - this.h / 2, this.w, this.h);
+        fill(20);
+        rect(0 - this.w / 16, 0 - this.h / 2, this.w / 8, this.h / 2);
+        //rotate(-this.theta); un rotate and then rotate by snapshot theta if we want arrows to go in fired direction rather than rotating with Crossbow
+        this.updateArrows();
+        popMatrix();
+        
+    }
+    fireArrow() {
+        if (input[32] && this.cooldownTimer < 0) {
+            let newArrow;
+            pushMatrix();
+                newArrow = new Arrow(0, 0, 5, 5, 5, 6);
+            popMatrix();
+            this.arrows.push(newArrow);
+            this.cooldownTimer = 100;
+        }
+    }
+    updateArrows() {
+        this.fireArrow();
+        this.cooldownTimer--;
+        this.theta = atan2(this.y - (this.enemy.y + this.enemy.w / 2), this.x - (this.enemy.x + this.enemy.w / 2));
+        println(this.theta);
+        for (let i = 0; i < this.arrows.length; i++) {
+            let currArrow = this.arrows[i];
+            currArrow.display();
+            currArrow.x += -currArrow.velocity;
+        }
+    }
+}
 class Cannon {
     constructor(x, y, w, h, appearance) {
         this.x = x;
@@ -408,39 +409,10 @@ class Enemy {
         this.health = health;
     }
 }
-
-// Path for pathfinding where 0 is path and 1 is blocked area
-// manually add nodes here
-const map = [
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3], 
-
-    [0, 2, 2, 2, 2, 2, 1, 1, 1, 3, 3, 3], 
-
-    [0, 2, 2, 2, 2, 1, 1, 1, 0, 3, 3, 3], 
-
-    [0, 2, 2, 2, 2, 2, 1, 1, 1, 3, 3, 3], 
-
-    [4, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0], 
-
-    [4, 2, 2, 4, 2, 1, 1, 0, 1, 0, 0, 0], 
-
-    [4, 2, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0], 
-
-    [1, 1, 1, 1, 1, 0, 1, 4, 1, 1, 1, 0], 
-
-    [3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 0, 0], 
-
-    [3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 0, 0], 
-
-    [3, 3, 3, 3, 3, 3, 3, 4, 0, 0, 0, 0], 
-
-    [3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0],
-];
-
 // Stores data for one tile during pathfinding... g is distance travelled from the start, h is estimated distance to goal, and f is total score (g + h). the parent lets us reconstruct the final path when we reach the goal
 const G_VALUES = [1, 3, 6, 5, 4];
 class Node {
-    constructor(x, y, g, h, type, parent) {
+    constructor(g, h, type, parent, x = 0, y = 0) {
         this.x = x;
         this.y = y;
         this.w = 25
@@ -480,17 +452,55 @@ class Node {
     }
 }
 
-function prioritize(ourlist, min, max, target) {
-    for (let i = 0; i < ourlist.length; i++) {
-        print(ourlist[i].g + " ");
+function terrian(value, col, row) {
+    switch(value) {
+        case 0:
+            return new Node(Infinity, Infinity, 0, null, col, row);
+        case 1:
+            return new Node(Infinity, Infinity, 1, null, col, row);
+        case 2:
+            return new Node(Infinity, Infinity, 2, null, col, row);
+        case 3:
+            return new Node(Infinity, Infinity, 3, null, col, row);
+        case 4:
+            return new Node(Infinity, Infinity, 4, null, col, row);
     }
-    println("");
+}
+
+// Path for pathfinding where 0 is path and 1 is blocked area
+// manually add nodes here
+const map = [
+    [terrian(0, 0, 0), terrian(0, 1, 0), terrian(0, 2, 0), terrian(0, 3, 0), terrian(0, 4, 0), terrian(0, 5, 0), terrian(0, 6, 0), terrian(0, 7, 0), terrian(0, 8, 0), terrian(3, 9, 0), terrian(3, 10, 0), terrian(3, 11, 0)], 
+
+    [terrian(0, 0, 1), terrian(2, 1, 1), terrian(2, 2, 1), terrian(2, 3, 1), terrian(2, 4, 1), terrian(2, 5, 1), terrian(1, 6, 1), terrian(1, 7, 1), terrian(1, 8, 1), terrian(3, 9, 1), terrian(3, 10, 1), terrian(3, 11, 1)],  
+
+    [terrian(0, 0, 2), terrian(2, 1, 2), terrian(2, 2, 2), terrian(2, 3, 2), terrian(2, 4, 2), terrian(1, 5, 2), terrian(1, 6, 2), terrian(1, 7, 2), terrian(0, 8, 2), terrian(3, 9, 2), terrian(3, 10, 2), terrian(3, 11, 2)], 
+
+    [terrian(0, 0, 3), terrian(2, 1, 3), terrian(2, 2, 3), terrian(2, 3, 3), terrian(2, 4, 3), terrian(2, 5, 3), terrian(1, 6, 3), terrian(1, 7, 3), terrian(1, 8, 3), terrian(3, 9, 3), terrian(3, 10, 3), terrian(3, 11, 3)],
+
+    [terrian(4, 0, 4), terrian(2, 1, 4), terrian(2, 2, 4), terrian(2, 3, 4), terrian(2, 4, 4), terrian(1, 5, 4), terrian(1, 6, 4), terrian(1, 7, 4), terrian(1, 8, 4), terrian(0, 9, 4), terrian(0, 10, 4), terrian(0, 11, 4)],
+
+    [terrian(4, 0, 5), terrian(2, 1, 5), terrian(2, 2, 5), terrian(4, 3, 5), terrian(2, 4, 5), terrian(1, 5, 5), terrian(1, 6, 5), terrian(0, 7, 5), terrian(1, 8, 5), terrian(0, 9, 5), terrian(0, 10, 5), terrian(0, 11, 5)],
+
+    [terrian(4, 0, 6), terrian(2, 1, 6), terrian(0, 2, 6), terrian(0, 3, 6), terrian(0, 4, 6), terrian(0, 5, 6), terrian(1, 6, 6), terrian(1, 7, 6), terrian(1, 8, 6), terrian(0, 9, 6), terrian(0, 10, 6), terrian(0, 11, 6)],
+
+    [terrian(1, 0, 7), terrian(1, 1, 7), terrian(1, 2, 7), terrian(1, 3, 7), terrian(1, 4, 7), terrian(0, 5, 7), terrian(1, 6, 7), terrian(4, 7, 7), terrian(1, 8, 7), terrian(1, 9, 7), terrian(1, 10, 7), terrian(0, 11, 7)], 
+
+    [terrian(3, 0, 8), terrian(3, 1, 8), terrian(3, 2, 8), terrian(3, 3, 8), terrian(3, 4, 8), terrian(3, 5, 8), terrian(3, 6, 8), terrian(4, 7, 8), terrian(4, 8, 8), terrian(4, 9, 8), terrian(0, 10, 8), terrian(0, 11, 8)], 
+
+    [terrian(3, 0, 9), terrian(3, 1, 9), terrian(3, 2, 9), terrian(3, 3, 9), terrian(3, 4, 9), terrian(3, 5, 9), terrian(3, 6, 9), terrian(4, 7, 9), terrian(4, 8, 9), terrian(4, 9, 9), terrian(0, 10, 9), terrian(0, 11, 9)],  
+
+    [terrian(3, 0, 10), terrian(3, 1, 10), terrian(3, 2, 10), terrian(3, 3, 10), terrian(3, 4, 10), terrian(3, 5, 10), terrian(3, 6, 10), terrian(4, 7, 10), terrian(0, 8, 10), terrian(0, 9, 10), terrian(0, 10, 10), terrian(0, 11, 10)], 
+
+    [terrian(3, 0, 11), terrian(3, 1, 11), terrian(3, 2, 11), terrian(3, 3, 11), terrian(3, 4, 11), terrian(3, 5, 11), terrian(3, 6, 11), terrian(0, 7, 11), terrian(0, 8, 11), terrian(0, 9, 11), terrian(0, 10, 11), terrian(0, 11, 11)], 
+];
+function prioritize(ourlist, min, max, target) {
     var pivot = min + floor((max - min) / 2);
     if (ourlist.length === 0) {
         return 0;
     }
     if (target < ourlist[ourlist.length - 1].g) {
-        return ourlist.length - 1;
+        return ourlist.length;
     }
     if (ourlist.length - 1 >= 0 && target > ourlist[0].g) {
         return 0;
@@ -506,7 +516,6 @@ function prioritize(ourlist, min, max, target) {
     }
     return prioritize(ourlist, pivot + 1, max, target);
 }
-
 class Wolf extends Enemy {
     constructor(x, y, w, h, velocity, health) {
         super(x, y, w, h, velocity, health);
@@ -532,35 +541,29 @@ class Wolf extends Enemy {
         
         // Current target tile eventually this can be changed to the base position
         let goal = {
-            x: 5,
-            y: 7
+            x: 2,
+            y: 1
         };
 
         // Open nodes we still need to search
         // Closed nodes already searched (added visited property)
         let open = [];
         let closed = [];
+        let firstNode = map[start.y][start.x];
+        firstNode.h = abs(goal.x - start.x) + abs(goal.y - start.y);
+        firstNode.g = 0;
+        firstNode.f = firstNode.h;
 
-        open.push(new Node(start.x, start.y, 0, abs(goal.x - start.x) + abs(goal.y - start.y), 1, null));
-        println("starting again :p");
+        open.push(firstNode);
+
         while (open.length !== 0) {
-
-            //let lowestIndex = 0;
-
-            // for (let i = 1; i < open.length; i++) {
-            //     if (open[i].f < open[lowestIndex].f) {
-            //         lowestIndex = i;
-            //     }
-            // }
-            // so Bristlefrost since I am inserting in a sorted order, we can always take the last element
+            // since open is a priority queue, we can just dequeue and get the least F option.
             let current = open.pop();
-            println("\n current type is: " + current.type + " at X: " + current.x + " at Y: " + current.y);
+
+            // reached the base!
             if (current.x === goal.x && current.y === goal.y) {
-                println("PROMISED LAND");
                 let reversePath = [];
-
                 while (current.parent !== null) {
-
                     if (current.x > current.parent.x) {
                         reversePath.push("R");
                     } else if (current.x < current.parent.x) {
@@ -570,11 +573,11 @@ class Wolf extends Enemy {
                     } else {
                         reversePath.push("U");
                     }
-
-                    current = current.parent;
+                    current = current.parent;     
                 }
 
                 this.path = reversePath.reverse();
+                println(this.path);
                 return;
             }
 
@@ -598,28 +601,12 @@ class Wolf extends Enemy {
                 if (newX < 0 || newY < 0 || newY >= map.length || newX >= map[0].length) {
                     continue;
                 }
-                // // skip over the blocked tiles
-                // if (map[newY][newX] === 1) {
-                //     continue;
-                // }
-                 
-                // fix this, have it dequeue from open list rather than checking if not in closed list
-                let skip = false;
-
-                for (let j = 0; j < closed.length; j++) {
-                    if (closed[j].x === newX && closed[j].y === newY) {
-                        skip = true;
-                        break;
-                    }
-                }
-
-                if (skip || current.visited) {
-                    continue;
-                }
 
                 // switch through the various types of tiles and then add them instead of a constant 1 g
                 let newG = -1;
-                switch(map[newY][newX]) {
+                let currNeighbor = map[newY][newX];
+                if (currNeighbor.x === firstNode.x && currNeighbor.y === firstNode.y) continue;
+                switch(currNeighbor.type) {
                     case 0: // standard
                         newG = 1;
                         break;
@@ -636,17 +623,23 @@ class Wolf extends Enemy {
                         newG = 4;
                         break;
                 }
-                let g = current.g + newG;
+                let tentativeG = current.g + newG;
 
-                let h = abs(goal.x - newX) + abs(goal.y - newY);
-                // add in priority order
-                let spot = prioritize(open, 0, open.length, g);
-                println("and g is: " + g + " and h is: " + h /*+ "and spot is: " + spot*/);
-                open.splice(spot, 0, new Node(newX, newY, g, h, map[newY][newX], current));
+                if (tentativeG < currNeighbor.g) {
+
+                    let h = abs(goal.x - newX) + abs(goal.y - newY);
+                    currNeighbor.g = tentativeG;
+                    currNeighbor.h = h;
+                    currNeighbor.f = tentativeG + h + 1;
+                    // add in priority order
+                    let spot = prioritize(open, 0, open.length, currNeighbor.f);
+                    
+                    currNeighbor.parent = current;
+                    open.splice(spot, 0, currNeighbor);
+                }
                 
             }
             current.visited = true;
-            // erase later
         }
     }
     update() {
@@ -690,11 +683,6 @@ class Wolf extends Enemy {
                 break; 
             }
 
-            // if (this.checkEdges()) {
-            //     this.x += currentVelocityInstruction.x;
-            //     this.y += currentVelocityInstruction.y;
-            // }
-
             // remove last element (path is backwards to keep it O(1))
             this.currentPath.pop();
             this.moving = true;
@@ -702,27 +690,23 @@ class Wolf extends Enemy {
         }
         if (this.moving) {
 
-            let speed = 5;
-
             if (this.x < this.targetX) {
-                if (this.x < 1000) {
-                this.x += speed;
-                }
+                this.x += this.velocity;
             }
 
             if (this.x > this.targetX) {
-                this.x -= speed;
+                this.x -= this.velocity;
             }
 
             if (this.y < this.targetY) {
-                this.y += speed;
+                this.y += this.velocity;
             }
 
             if (this.y > this.targetY) {
-                this.y -= speed;
+                this.y -= this.velocity;
             }
 
-            if (abs(this.x - this.targetX) <= speed && abs(this.y - this.targetY) <= speed) {
+            if (abs(this.x - this.targetX) <= this.velocity && abs(this.y - this.targetY) <= this.velocity) {
                 
 
                 this.x = this.targetX;
@@ -741,7 +725,6 @@ class Wolf extends Enemy {
             && this.y > 0;
     }
 }
-
 class InfoComponent {
     constructor(x, y, w, h, source) {
         this.x = x;
@@ -760,7 +743,6 @@ class InfoComponent {
         }
     }
 }
-
 class HomeBase {
     constructor(x, y, w, h, health) {
         this.x = x;
@@ -776,8 +758,6 @@ class HomeBase {
 
     }
 }
-
-
 class ShopButton {
     constructor(x, y, w, h, cost, item) {
         this.x = x;
@@ -1009,8 +989,9 @@ var leadButton = new Button(300, 300, 40, "lead", "lead");
 var backButton = new Button(350, 350, 30, "back", "menu");
 var restartButton = new Button(200, 330, 30, "restart", "menu");
 var bullet = new Bullet(100, 100, 15, 4);
-//var movingCannon = new MovingCannon(100, 100, 100, 100, 100, "cannon");
-let wolf = new Wolf(0, 300, 50, 50, 10, 100);
+let wolf = new Wolf(0, 300, 50, 50, 0.5, 100);
+let myCrossbow = new Crossbow(400, 120, 40, 40, wolf);
+
 let component = new TankMenu(599, 0);
 
 // Particles
@@ -1039,7 +1020,6 @@ class Particle {
 
 function game() {
 	scene = "game";
-
 }
 
 // image loading
@@ -1070,7 +1050,7 @@ function menu() {
     // placeholder code to see where pathfinding is
     for (let r = 0; r < map.length; r++) {
         for (let c = 0; c < map[r].length; c++) {
-            switch(map[c][r]) {
+            switch(map[c][r].type) {
                 case 0: // standard
                     fill(25, 195, 37);
                     //rect(this.x, this.y, this.w, this.h);
@@ -1092,27 +1072,22 @@ function menu() {
                     //rect(this.x, this.y, this.w, this.h);
                     break;
             }
-            // if (map[r][c] === 1) {
-            //     fill(120);
-            // } else {
-            //     fill(50, 180, 50);
-            // } 
-    
-            rect(c * 50, r * 50, 50, 50);
+            rect(r * 50, c * 50, 50, 50);
         }
     }
     fill(255);
     for (let r = 0; r < map.length; r++) {
         for (let c = 0; c < map[r].length; c++) {
-            text(c + ", " + r, c * 50 + 25, r * 50 + 25);
+            pushStyle();
+            textSize(12);
+            fill(0)
+            text("f:" + map[r][c].f, c * 50 + 25, r * 50 + 25);
+            popStyle();
         }
     }
 	
 
     bullet.display();
-    // movingCannon.display();
-    // movingCannon.move();
-    // movingCannon.update();
     
     wolf.display();
     wolf.update();
@@ -1125,6 +1100,9 @@ function menu() {
         playerTanks[i].display();
         playerTanks[i].update();
     }
+
+    myCrossbow.display();
+    //myCrossbow.updateArrows();
 
     fill(255, 0, 0);
     text( floor(wolf.x / 50) + "," + floor(wolf.y / 50), wolf.x, wolf.y - 20 );
