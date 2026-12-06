@@ -874,7 +874,7 @@ class Crossbow extends Tank {
         if (input[32] && this.cooldownTimer < 0) {
             let newArrow;
             pushMatrix();
-                newArrow = new Arrow(0, 0, 5, 5, 5, 6);
+                newArrow = new Arrow(0, 0, 5, 5, 5, 7);
             popMatrix();
             this.arrows.push(newArrow);
             this.cooldownTimer = 100;
@@ -1103,6 +1103,7 @@ class Wolf extends Enemy {
         this.checkAgain = true;
         this.tileSize = 50;
         this.moving = false;
+        this.maxHealth = this.health;
         this.targetX = x;
         this.targetY = y;
     }
@@ -1110,6 +1111,8 @@ class Wolf extends Enemy {
         // dummy rect, graphic in progress by @happyyes
         fill(120);
         rect(this.x, this.y, this.w, this.h);
+        fill(250, 30, 30);
+        rect(this.x, this.y - 10, this.w * (this.health / this.maxHealth), this.w / 10);
     }
     pathfinding() {
 
@@ -1667,8 +1670,9 @@ function menu() {
 	
 
     bullet.display();
-    
-    wolf.display();
+    if (wolf.health > 0) {
+        wolf.display();
+    }
     wolf.update();
     component.display();
     component.update();
@@ -1678,12 +1682,36 @@ function menu() {
     for (let i = 0; i < playerTanks.length; i++) {
         playerTanks[i].display();
         playerTanks[i].update();
-    }
+    }  
 
     myCrossbow.display();
+    if (myCrossbow.arrows.length > 0) {
+        for (let i = 0; i < myCrossbow.arrows.length; i++) {
+            let currArrow = myCrossbow.arrows[i];
+            let actualArrowX = myCrossbow.x + (currArrow.x * cos(myCrossbow.theta));
+            let actualArrowY = myCrossbow.y + (currArrow.x * sin(myCrossbow.theta));
+            if (mouseToRectCollide(actualArrowX, actualArrowY, wolf)) {
+                fill(255, 0, 0, 10);
+                rect(0, 0, width, height);
+                if (myCrossbow.arrows.length > 2) {
+                    // I learned this trick from judging Rashire37's entry. This allows deletion in constant time, whereas splice does not.
+                    let temp = currArrow;
+                    myCrossbow.arrows[i] = myCrossbow.arrows[myCrossbow.arrows.length - 1];
+                    myCrossbow.arrows[myCrossbow.arrows.length - 1] = temp;
+                    myCrossbow.arrows.pop();
+                    wolf.health -= 15;
+                } else {
+                    myCrossbow.arrows.splice(i, 1);
+                    wolf.health -= 15;
+                }
+            }
+        }
+    }
     //myCrossbow.updateArrows();
 
+
     fill(255, 0, 0);
+    text("x: " + mouseX + ", y " + mouseY, 500, 50);
     text( floor(wolf.x / 50) + "," + floor(wolf.y / 50), wolf.x, wolf.y - 20 );
 
 }
