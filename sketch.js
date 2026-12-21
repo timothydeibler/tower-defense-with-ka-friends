@@ -90,6 +90,7 @@ const img = {
     "crossbow": function() {
         background(0, 0);
         noStroke();
+        scale(0.175, 0.175);
 
         rect(95, 185, 220, 5);
 
@@ -675,6 +676,7 @@ const img = {
 }
 
 
+
 /* @Description: global rectangle to recentagle collisions
 * @param {integer} rect1 - the first rectangle of the collision
 * @param {integer} rect2 - the second rectange of the collision
@@ -689,16 +691,6 @@ function rectToRectCollide(rect1, rect2) {
 function mouseToRectCollide(mouseX, mouseY, rect) {
     return mouseX > rect.x && mouseX < rect.x + rect.w &&
            mouseY > rect.y && mouseY < rect.y + rect.h;
-}
-
-class Game {
-    constructor(map, difficulty) {
-        this.money = 0;
-        this.wave = 0;
-        this.map = map;
-        this.difficulty = difficulty;
-        this.waveActive = false;
-    }
 }
 
 class Bullet {
@@ -843,15 +835,17 @@ class Tank {
         this.y = y;
         this.w = w;
         this.h = h;
+        this.layout = "";
     }
 }
 class Crossbow extends Tank {
     constructor(x, y, w, h, enemy) {
         super(x, y, w, h);
+        this.layout = "crossbow";
         this.enemy = enemy;
         this.arrows = [];
         this.cooldownTimer = 40;
-        this.theta = atan2(this.y - this.enemy.y, this.x - this.enemy.x);
+        this.theta = 0;
 
     }
     display() {
@@ -861,7 +855,6 @@ class Crossbow extends Tank {
         rotate(this.theta);
         pushMatrix();
         translate(-(this.w / 2), (this.h / 2) + 17.75);
-        scale(0.175, 0.175);
         rotate(-90);
         image(img.crossbow, 0, 0);
         popMatrix(); 
@@ -884,7 +877,7 @@ class Crossbow extends Tank {
         this.fireArrow();
         this.cooldownTimer--;
         this.theta = atan2(this.y - (this.enemy.y + this.enemy.w / 2), this.x - (this.enemy.x + this.enemy.w / 2));
-        println(this.theta);
+        //println(this.enemy.y);
         for (let i = 0; i < this.arrows.length; i++) {
             let currArrow = this.arrows[i];
             currArrow.display();
@@ -941,6 +934,7 @@ class Cannon {
 class MovingCannon extends Tank {
     constructor(x, y, w, h, health, tankType, cannonType) {
         super(x, y, w, h);
+        this.layout = "movingCannon";
         this.cannon = new Cannon(this.x, this.y + this.w / 3, this.w / 2, this.h / 2, cannonType);
         this.health = health;
         this.tankType = tankType;
@@ -1032,19 +1026,23 @@ class Node {
 }
 
 function terrian(value, col, row) {
+    // so originally I was a good engineer and used Infinity instead of 9999999. 
+    // HOWEVER, In the CURSED JAVASCRIPT PROCESSED of making a simple DEEP COPY because 2D arrays in JAVASCRIPT ARE C U R S E D
+    // the JSON.parse forced Infinity to null thus I surrended to 9999999....
     switch(value) {
         case 0:
-            return new Node(Infinity, Infinity, 0, null, col, row);
+            return new Node(9999999, 9999999, 0, null, col, row);
         case 1:
-            return new Node(Infinity, Infinity, 1, null, col, row);
+            return new Node(9999999, 9999999, 1, null, col, row);
         case 2:
-            return new Node(Infinity, Infinity, 2, null, col, row);
+            return new Node(9999999, 9999999, 2, null, col, row);
         case 3:
-            return new Node(Infinity, Infinity, 3, null, col, row);
+            return new Node(9999999, 9999999, 3, null, col, row);
         case 4:
-            return new Node(Infinity, Infinity, 4, null, col, row);
+            return new Node(9999999, 9999999, 4, null, col, row);
     }
 }
+
 
 // Path for pathfinding where 0 is path and 1 is blocked area
 // manually add nodes here
@@ -1096,10 +1094,12 @@ function prioritize(ourlist, min, max, target) {
     return prioritize(ourlist, pivot + 1, max, target);
 }
 class Wolf extends Enemy {
-    constructor(x, y, w, h, velocity, health) {
-        super(x, y, w, h, velocity, health);
+    constructor(x, y, w, h, velocity, health, basePosition) {
+        super(x, y, w, h, velocity, health, basePosition);
         this.path = [];
+        this.id = Math.random().toString(16).slice(2);
         this.currentPath = [];
+        this.basePosition = basePosition;
         this.checkAgain = true;
         this.tileSize = 50;
         this.moving = false;
@@ -1115,36 +1115,33 @@ class Wolf extends Enemy {
         rect(this.x, this.y - 10, this.w * (this.health / this.maxHealth), this.w / 10);
     }
     pathfinding() {
-
+        // so we do not modify the global map
+        let mapCopy = JSON.parse(JSON.stringify(map));
         let start = {
             x: floor(this.x / this.tileSize),
             y: floor(this.y / this.tileSize)
         };
         
         // Current target tile eventually this can be changed to the base position
-        let goal = {
-            x: 2,
-            y: 1
-        };
+        let goal = this.basePosition;
 
         // Open nodes we still need to search
         // Closed nodes already searched (added visited property)
         let open = [];
         let closed = [];
-        let firstNode = map[start.y][start.x];
+        let firstNode = mapCopy[start.y][start.x];
         firstNode.h = abs(goal.x - start.x) + abs(goal.y - start.y);
         firstNode.g = 0;
         firstNode.f = firstNode.h;
 
         open.push(firstNode);
-
         while (open.length !== 0) {
             // since open is a priority queue, we can just dequeue and get the least F option.
             let current = open.pop();
-
             // reached the base!
             if (current.x === goal.x && current.y === goal.y) {
                 let reversePath = [];
+                println("finished :D");
                 while (current.parent !== null) {
                     if (current.x > current.parent.x) {
                         reversePath.push("R");
@@ -1155,11 +1152,13 @@ class Wolf extends Enemy {
                     } else {
                         reversePath.push("U");
                     }
-                    current = current.parent;     
+                    current = current.parent; 
+                    if (current.x === start.x && current.y === start.y) {
+                        break;
+                    }    
                 }
 
                 this.path = reversePath.reverse();
-                println(this.path);
                 return;
             }
 
@@ -1176,17 +1175,16 @@ class Wolf extends Enemy {
             ];
 
             for (let i = 0; i < directions.length; i++) {
-
                 let newX = current.x + directions[i].x;
                 let newY = current.y + directions[i].y;
 
-                if (newX < 0 || newY < 0 || newY >= map.length || newX >= map[0].length) {
+                if (newX < 0 || newY < 0 || newY >= mapCopy.length || newX >= mapCopy[0].length) {
                     continue;
                 }
 
                 // switch through the various types of tiles and then add them instead of a constant 1 g
                 let newG = -1;
-                let currNeighbor = map[newY][newX];
+                let currNeighbor = mapCopy[newY][newX];
                 if (currNeighbor.x === firstNode.x && currNeighbor.y === firstNode.y) continue;
                 switch(currNeighbor.type) {
                     case 0: // standard
@@ -1206,7 +1204,6 @@ class Wolf extends Enemy {
                         break;
                 }
                 let tentativeG = current.g + newG;
-
                 if (tentativeG < currNeighbor.g) {
 
                     let h = abs(goal.x - newX) + abs(goal.y - newY);
@@ -1217,7 +1214,12 @@ class Wolf extends Enemy {
                     let spot = prioritize(open, 0, open.length, currNeighbor.f);
                     
                     currNeighbor.parent = current;
-                    open.splice(spot, 0, currNeighbor);
+                    if (open.length > 1 && currNeighbor.x === firstNode.x && currNeighbor.y === firstNode.y) {
+                        println("WHAT HAPPENED");
+                    } else {
+                        open.splice(spot, 0, currNeighbor);
+                    }
+                    
                 }
                 
             }
@@ -1361,6 +1363,8 @@ class ShopButton {
                 return image(img[item], this.x + 5, this.y);
             case "tank3":
                 return image(img[item], this.x + 5, this.y);
+            case "crossbow":
+                return image(img[item], this.x + 5, this.y);
         }
     }
     createPlaceable(item) {
@@ -1370,6 +1374,8 @@ class ShopButton {
             case "tank2":
                 return image(img[item], mouseX - this.w / 2, mouseY + 5 - this.h / 2);
             case "tank3":
+                return image(img[item], mouseX - this.w / 2, mouseY + 5 - this.h / 2);
+            case "crossbow_static":  
                 return image(img[item], mouseX - this.w / 2, mouseY + 5 - this.h / 2);
         }
     }
@@ -1383,6 +1389,8 @@ class ShopButton {
                 return new MovingCannon(mouseX - this.w / 2, mouseY - this.h / 2, this.w, this.h, 200, "tank2", "cannon");
             case "tank3":
                 return new MovingCannon(mouseX - this.w / 2, mouseY - this.h / 2, this.w, this.h, 200, "tank3", "cannon");
+            case "crossbow":
+                return new Crossbow(mouseX - this.w / 2, mouseY - this.h / 2, this.w, this.h, new Wolf(-220, 300, 0, 0, 0, 0, 0));
             default:
                 return println("this should never occur");
         }
@@ -1442,6 +1450,7 @@ class TankMenu {
         this.tankButtons.push(new ShopButton(this.x + 20, this.y + 25, 60, 50, 10, "tank1"));
         this.tankButtons.push(new ShopButton(this.x + 20, this.y + 80, 60, 50, 10, "tank2"));
         this.tankButtons.push(new ShopButton(this.x + 20, this.y + 135, 60, 50, 10, "tank3"));
+        this.tankButtons.push(new ShopButton(this.x + 20, this.y + 195, 60, 50, 10, "crossbow"));
     }
     display() {
         if (this.tankButtonsCreated === false) {
@@ -1451,17 +1460,23 @@ class TankMenu {
         
         fill(140, 180, 210);
         rect(this.x - 20, this.y + 280, 20, 40, 5);
+
+        // triangle button display
         fill(30);
         if (this.sliding === "null" || this.sliding === "out") {
             triangle(this.x - 15, this.y + 300, this.x - 5, this.y + 290, this.x - 5, this.y + 310);
         } else {
             triangle(this.x - 5, this.y + 300, this.x - 15, this.y + 290, this.x - 15, this.y + 310);
         }
+
+        // container UI
         fill(240);
         rect(this.x, this.y, 100, 600);
+
+        // looping through the menu slots
         for (let i = 20; i < 560; i += 55) {
             fill(220);
-            rect(this.x + 20, i, 60, 50, 5);
+            rect(this.x + 20, i + 5, 60, 50, 5);
             
             fill(0);
             text("Tank here", this.x + 50, i + 25);
@@ -1498,8 +1513,6 @@ class TankMenu {
                 this.tankButtons[i].x = this.x + 20;
             }
             this.tankButtons[i].x = this.x + 20;
-            //this.tankButtons[i].item.y = this.y;
-            //this.tankButtons[i].item.cannon.y = this.y;
         }
 
     }
@@ -1599,9 +1612,212 @@ class Particle {
     }
 }
 
+class Wave {
+    constructor(enemies, bonus) {
+        this.enemies = enemies;
+        this.bonus = bonus;
+        this.closestEnemyToBase = null;
+    }
+}
+
+class Base {
+    constructor(x, y, w, h, health) {
+        this.x = x;
+        this.y = y;
+        this.w = w;
+        this.h = h;
+        this.health = health;
+        this.maxHealth = health;
+    }
+    display() {
+        fill(165, 15, 15);
+        rect(this.x, this.y, this.w, this.h);
+    }
+}
+
+const demoBasePos = {
+    x: 5,
+    y: 5
+};
+const demoWaves = [new Wave([new Wolf(0, 0, 50, 50, 0.02, 50, demoBasePos), new Wolf(0, 450, 50, 50, 0.07, 50, demoBasePos), new Wolf(500, 150, 50, 50, 0.2, 50, demoBasePos)/*, new Wolf(300, 450, 50, 50, 0.8, 50, demoBasePos), new Wolf(550, 350, 50, 50, 0.2, 50, demoBasePos), new Wolf(100, 150, 50, 50, 2.2, 50, demoBasePos)*/], 20)];
+/**
+ * So the idea here is that Each possible combinations of settings (background, difficulties, enemies) is-a game. And a Game has-a array of waves that have-a set of enemies
+ * A game also has-a an array of Tanks. This OOP Composition is no joke, not even to mention the inheritance going on.
+ */
+class Game {
+    constructor(waves, map, base, difficulty) {
+        this.waves = waves;
+        this.map = map;
+        this.collisionsMap = [];
+        this.difficulty = difficulty;
+        this.waveActive = false;
+        this.money = 100;
+        this.tanks = [];
+        this.base = base;  
+    }
+    display() {
+        fill(235);
+        rect(0, height - 100, width, 100);
+        fill(90);
+        text("Base Health: " + (this.base.health / this.base.maxHealth) * 100 + "% Money: " + this.money, width / 2, height - 50);
+    }
+    createCollisionsMap() {
+        for (let i = 0; i < this.map.length; i++) {
+            this.collisionsMap.push([]);
+            for (let j = 0; j < this.map[i].length; j++) {
+                this.collisionsMap[i].push([]);
+            }
+        }
+    }
+    run() {
+        // placeholder code to see where pathfinding is
+        for (let r = 0; r < this.map.length; r++) {
+            for (let c = 0; c < this.map[r].length; c++) {
+                switch(this.map[c][r].type) {
+                    case 0: // standard
+                        fill(25, 195, 37);
+                        break;
+                    case 1: // sand
+                        fill(225, 245, 200);
+                        break;
+                    case 2: // rocks
+                        fill(189, 192, 200);
+                        break;
+                    case 3: // farmland
+                        fill(225, 225, 20);
+                        break;
+                    case 4: // woods
+                        fill(5, 135, 17);
+                        break;
+                }
+                rect(r * 50, c * 50, 50, 50);
+            }
+        }
+        fill(255);
+        // for (let r = 0; r < this.map.length; r++) {
+        //     for (let c = 0; c < this.map[r].length; c++) {
+        //         pushStyle();
+        //         textSize(12);
+        //         fill(0)
+        //         text("f:" + this.map[r][c].f, c * 50 + 25, r * 50 + 25);
+        //         popStyle();
+        //     }
+        // }
+
+        for (let i = 0; i < this.waves.enemies.length; i++) {
+            let currEnemy = this.waves.enemies[i];
+            if (currEnemy.health > 0) {
+                currEnemy.display();
+                currEnemy.update();
+            } else {
+                this.waves.enemies.splice(i, 1);
+            }
+            // this makes it so we have to check only the squares of the bullets for enemies collisions, rather than look for the entire board.
+            
+            if (this.collisionsMap.length > 0) {    
+                let spot = this.collisionsMap[floor(currEnemy.x / 50)][floor(currEnemy.y / 50)];
+                if (spot.length > 0) {
+
+                } else {
+                    this.collisionsMap[floor(currEnemy.x / 50)][floor(currEnemy.y / 50)].push(currEnemy);
+                }
+                
+            } else {
+                this.createCollisionsMap();
+            }
+        }
+
+        
+
+        for (let i = 0; i < playerTanks.length; i++) {
+            let currTank = playerTanks[i];
+            switch (currTank.layout) {
+                case "movingCannon":
+                    currTank.display();
+                    currTank.update();
+                    break;
+                case "crossbow":
+                    let myCrossbow = currTank;
+
+                    // first find nearest enemy to attack
+                    let closestEnemyDist = 9999;
+                    let currEnemyDist = 99999;
+                    let closestEnemy = null;
+                    for (let i = 0; i < this.waves.enemies.length; i++) {
+                        let currEnemy = this.waves.enemies[i];
+                        currEnemyDist = dist(currEnemy.x, currEnemy.y, myCrossbow.x, myCrossbow.y);
+                        if (currEnemyDist < closestEnemyDist) {
+                            closestEnemy = currEnemy;
+                            closestEnemyDist = currEnemyDist;
+                        }
+                    }
+                    // now set out enemy to this enemy
+                    if (closestEnemy !== null) {
+                        myCrossbow.enemy = closestEnemy;
+                    }
+
+
+                    myCrossbow.display();
+                    if (myCrossbow.arrows.length > 0) {
+                        for (let i = 0; i < myCrossbow.arrows.length; i++) {
+                            let currArrow = myCrossbow.arrows[i];
+                            let actualArrowX = myCrossbow.x + (currArrow.x * cos(myCrossbow.theta));
+                            let actualArrowY = myCrossbow.y + (currArrow.x * sin(myCrossbow.theta));
+                            if (actualArrowX < 0 || actualArrowX > width || actualArrowY < 0 || actualArrowY > height) {
+                                myCrossbow.arrows.splice(i, 1);
+                                continue;
+                            }
+                            if (this.collisionsMap.length > 0) {
+                                let enemiesInSquare = this.collisionsMap[floor(actualArrowX / 50)][floor(actualArrowY / 50)];
+                                //println(enemiesInSquare);
+                                for (let i = 0; i < enemiesInSquare.length; i++) {
+
+                                    let currentEnemy = enemiesInSquare[i];
+                                    println(currentEnemy.x + " h: " + currentEnemy.health);
+                                    if (mouseToRectCollide(actualArrowX, actualArrowY, currentEnemy)) {
+                                        fill(255, 0, 0, 10);
+                                        rect(0, 0, width, height);
+                                        if (myCrossbow.arrows.length > 2) {
+                                            // I learned this trick from judging Rashire37's entry. This allows deletion in constant time, whereas splice does not.
+                                            let temp = currArrow;
+                                            myCrossbow.arrows[i] = myCrossbow.arrows[myCrossbow.arrows.length - 1];
+                                            myCrossbow.arrows[myCrossbow.arrows.length - 1] = temp;
+                                            myCrossbow.arrows.pop();
+                                            currentEnemy.health -= 15;
+                                        } else {
+                                            myCrossbow.arrows.splice(i, 1);
+                                            currentEnemy.health -= 15;
+                                        }
+                                    }                   
+                                    println(currentEnemy.health);
+                                }
+                            }
+                            
+                        }
+                    }
+                    break;
+            }
+        } 
+
+        this.base.display();
+
+        component.display();
+        component.update();
+
+
+    }
+}
+const demoBase = new Base(250, 250, 50, 50, 100);
+const demoGame = new Game(demoWaves[0], map, demoBase, 2);
 
 function game() {
 	scene = "game";
+    // change to softer gradient
+	background(140, 255, 50);
+
+
+    demoGame.display();
+    demoGame.run();
 }
 
 // image loading
@@ -1626,93 +1842,12 @@ function load(s) {
 }
 
 function menu() {
-	// change to softer gradient
-	background(140, 255, 50);
-
-    // placeholder code to see where pathfinding is
-    for (let r = 0; r < map.length; r++) {
-        for (let c = 0; c < map[r].length; c++) {
-            switch(map[c][r].type) {
-                case 0: // standard
-                    fill(25, 195, 37);
-                    //rect(this.x, this.y, this.w, this.h);
-                    break;
-                case 1: // sand
-                    fill(225, 245, 200);
-                    //rect(this.x, this.y, this.w, this.h);
-                    break;
-                case 2: // rocks
-                    fill(189, 192, 200);
-                    //rect(this.x, this.y, this.w, this.h);
-                    break;
-                case 3: // farmland
-                    fill(225, 225, 20);
-                    //rect(this.x, this.y, this.w, this.h);
-                    break;
-                case 4: // woods
-                    fill(5, 135, 17);
-                    //rect(this.x, this.y, this.w, this.h);
-                    break;
-            }
-            rect(r * 50, c * 50, 50, 50);
-        }
-    }
+	background(0);
     fill(255);
-    for (let r = 0; r < map.length; r++) {
-        for (let c = 0; c < map[r].length; c++) {
-            pushStyle();
-            textSize(12);
-            fill(0)
-            text("f:" + map[r][c].f, c * 50 + 25, r * 50 + 25);
-            popStyle();
-        }
+    text("Click screen to play :D \n Still very much a WIP", width / 2, height / 2);
+    if (clicked) {
+        scene = "game";
     }
-	
-
-    bullet.display();
-    if (wolf.health > 0) {
-        wolf.display();
-    }
-    wolf.update();
-    component.display();
-    component.update();
-    image(img.tank1, 10, 250);
-    image(img.tank2, 50, 350);
-    image(img.tank3, 410, 450);
-    for (let i = 0; i < playerTanks.length; i++) {
-        playerTanks[i].display();
-        playerTanks[i].update();
-    }  
-
-    myCrossbow.display();
-    if (myCrossbow.arrows.length > 0) {
-        for (let i = 0; i < myCrossbow.arrows.length; i++) {
-            let currArrow = myCrossbow.arrows[i];
-            let actualArrowX = myCrossbow.x + (currArrow.x * cos(myCrossbow.theta));
-            let actualArrowY = myCrossbow.y + (currArrow.x * sin(myCrossbow.theta));
-            if (mouseToRectCollide(actualArrowX, actualArrowY, wolf)) {
-                fill(255, 0, 0, 10);
-                rect(0, 0, width, height);
-                if (myCrossbow.arrows.length > 2) {
-                    // I learned this trick from judging Rashire37's entry. This allows deletion in constant time, whereas splice does not.
-                    let temp = currArrow;
-                    myCrossbow.arrows[i] = myCrossbow.arrows[myCrossbow.arrows.length - 1];
-                    myCrossbow.arrows[myCrossbow.arrows.length - 1] = temp;
-                    myCrossbow.arrows.pop();
-                    wolf.health -= 15;
-                } else {
-                    myCrossbow.arrows.splice(i, 1);
-                    wolf.health -= 15;
-                }
-            }
-        }
-    }
-    //myCrossbow.updateArrows();
-
-
-    fill(255, 0, 0);
-    text("x: " + mouseX + ", y " + mouseY, 500, 50);
-    text( floor(wolf.x / 50) + "," + floor(wolf.y / 50), wolf.x, wolf.y - 20 );
 
 }
 
