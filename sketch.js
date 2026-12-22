@@ -846,9 +846,17 @@ class Crossbow extends Tank {
         this.arrows = [];
         this.cooldownTimer = 40;
         this.theta = 0;
+        this.component = new InfoComponent(this.x, this.y, this.w * 2, this.h * 3, this);
 
     }
+    displayComponent() {
+        this.component.display();
+    }
     display() {
+        // run component logic
+        if (mouseToRectCollide(mouseX, mouseY, this )) {
+            this.displayComponent();
+        }
         pushMatrix();
         translate(this.x, this.y);
         //rotate(atan2(this.y - this.enemy.y, this.x - this.enemy.x));
@@ -861,7 +869,6 @@ class Crossbow extends Tank {
         //rotate(-this.theta); un rotate and then rotate by snapshot theta if we want arrows to go in fired direction rather than rotating with Crossbow
         this.updateArrows();
         popMatrix();
-        
     }
     fireArrow() {
         if (input[32] && this.cooldownTimer < 0) {
@@ -1318,12 +1325,12 @@ class InfoComponent {
         this.source = source;
     }
     display() {
-        if (mouseToRectCollide(mouseX, mouseY, source)) {
+        if (mouseToRectCollide(mouseX, mouseY, this.source)) {
             fill(210, 210, 220, 100);
             rect(this.x, this.y, this.w, this.h, 12);
             fill(20, 100);
-            text("Health: " + this.source.health, this.x + this.w / 6, this.y + this.w / 6);
-            text("Damage: " + this.x + this.w / 6, this.y + this.h / 3);
+            text("Health: " + this.source.health, this.x + this.w / 2, this.y + this.w / 6);
+            text("Damage: " + this.source?.arrows[0]?.damage + this.x + this.w / 2, this.y + this.h / 3);
         }
     }
 }
